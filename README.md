@@ -20,12 +20,10 @@ Since 2.0 this repository is a monorepo with two packages built on one shared zo
 
 | Package              | Use it when                                                                | Size (gzip)                 |
 |----------------------|----------------------------------------------------------------------------|-----------------------------|
-| `@point-focus/react` | You build with React. Same API as 1.x.                                      | 7.6 KB, engine included     |
-| `@point-focus/core`  | You need no framework: plain HTML, Shopify themes, Vue, Svelte, and so on.   | 4.2 KB as a drop-in script  |
+| `point-focus`        | You build with React. Same API as 1.x.                                      | 7.6 KB, engine included     |
+| `point-focus-core`   | You need no framework: plain HTML, Shopify themes, Vue, Svelte, and so on.   | 4.2 KB as a drop-in script  |
 
 Both are built from the same engine source, so drag, follow and inertia behave identically. Neither depends on the other.
-
-> The unscoped `point-focus` package is the 1.x line. It stays installable but is deprecated in favor of `@point-focus/react`.
 
 ## 🛠️ Technologies
 
@@ -41,15 +39,15 @@ Both are built from the same engine source, so drag, follow and inertia behave i
 ## ⚙️ Installation
 
 ```bash
-npm install @point-focus/react
+npm install point-focus
 # or
-yarn add @point-focus/react
+yarn add point-focus
 ```
 
 ## 🚀 Usage
 
 ```tsx
-import ImageMagnifier from '@point-focus/react'
+import ImageMagnifier from 'point-focus'
 
 function Example() {
   return <ImageMagnifier src='/images/sample.jpg' zoomSrc='/images/sample-large.jpg' moveType='drag' zoomType='click' alt='Image alt' zoomScale={2} />
@@ -100,19 +98,19 @@ function Example() {
 | `onDragStart`             | `() => void`             | —            | Called on drag start                   |
 | `onDragEnd`               | `() => void`             | —            | Called on drag end                     |
 
-## Without React: `@point-focus/core`
+## Without React: `point-focus-core`
 
 The core package ships a `<point-focus-image>` web component. It renders plain HTML (no shadow DOM), so the BEM classes below can be styled from any stylesheet.
 
 ### Install
 
 ```bash
-npm install @point-focus/core
+npm install point-focus-core
 ```
 
 ```ts
-import { definePointFocus } from '@point-focus/core'
-import '@point-focus/core/point-focus.css'
+import { definePointFocus } from 'point-focus-core'
+import 'point-focus-core/point-focus.css'
 
 definePointFocus()
 ```
@@ -120,8 +118,8 @@ definePointFocus()
 Or, with no build step, load the self-registering script and the stylesheet:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/@point-focus/core/dist/point-focus.css" />
-<script src="https://unpkg.com/@point-focus/core/dist/point-focus.min.js" defer></script>
+<link rel="stylesheet" href="https://unpkg.com/point-focus-core/dist/point-focus.css" />
+<script src="https://unpkg.com/point-focus-core/dist/point-focus.min.js" defer></script>
 ```
 
 ### Usage
@@ -182,26 +180,25 @@ Put a `<template data-error>` inside the element. Its content replaces the defau
 - With `clickToZoomOut`, finishing a drag no longer closes the zoom.
 - Releasing over the image no longer starts two overlapping glide animations.
 - Zooming with the keyboard centers correctly on a scrolled page.
+- Keyboard users can zoom without hovering first: Tab to the image, then Enter or Space.
+- Focus now moves to the close button when zoom opens (it was hidden at that moment, so browsers ignored it).
 
 ### Changed
 
-- Drag, follow and inertia run in the shared `@point-focus/core` engine. The image position is written straight to the element, so the component no longer re-renders on every animation frame.
+- Drag, follow and inertia run in the shared `point-focus-core` engine. The image position is written straight to the element, so the component no longer re-renders on every animation frame.
 - Class names are now plain BEM (`c-point-focus`, `c-point-focus__zoom-img`, and so on) instead of hashed CSS-module names, so they can be styled directly.
-- The React package is now published as `@point-focus/react`.
 - `react` and `react-dom` are peer dependencies only, and the package has no other dependencies.
 - The stylesheet adds a visible keyboard focus outline and respects `prefers-reduced-motion`.
 
 ### Migrating from 1.x
 
-1. Swap the package: `npm uninstall point-focus && npm install @point-focus/react`.
-2. Change the import to `import ImageMagnifier from '@point-focus/react'`.
-3. Props, callbacks and markup are unchanged. Only CSS that targeted the old hashed class names needs updating to the new BEM names.
+Upgrade with `npm install point-focus@2`. Props, callbacks and markup are unchanged. Only CSS that targeted the old hashed class names needs updating to the new BEM names.
 
 ## Development
 
 ```
-packages/core     @point-focus/core: engine, web component, stylesheet
-packages/react    @point-focus/react: the React component, with the core engine bundled in
+packages/core     point-focus-core: engine, web component, stylesheet
+packages/react    point-focus: the React component, with the core engine bundled in
 playground        a page rendering both versions side by side
 ```
 

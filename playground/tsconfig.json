@@ -5,8 +5,8 @@
     "noEmit": true,
     "types": ["vite/client"],
     "paths": {
-      "@point-focus/core": ["../packages/core/src/index.ts"],
-      "@point-focus/react": ["../packages/react/src/index.tsx"]
+      "point-focus-core": ["../packages/core/src/index.ts"],
+      "point-focus": ["../packages/react/src/index.tsx"]
     }
   },
   "include": ["src", "vite.config.ts"]

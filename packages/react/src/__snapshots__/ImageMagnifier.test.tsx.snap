@@ -44,7 +44,7 @@ exports[`ImageMagnifier matches the snapshot 1`] = `
       data-action-type="close"
       data-testid="pf-close-button"
       data-visible="false"
-      style="transition: opacity 150ms linear, visibility 150ms linear;"
+      style="transition: opacity 150ms linear, visibility 0ms linear 150ms;"
       title="Close Zoom"
       type="button"
     >

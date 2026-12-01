@@ -8,9 +8,9 @@
     "playground"
   ],
   "scripts": {
-    "test": "npm run test --workspace=@point-focus/core --workspace=@point-focus/react",
-    "build": "npm run build --workspace=@point-focus/core && npm run build --workspace=@point-focus/react",
-    "typecheck": "npm run typecheck --workspace=@point-focus/core --workspace=@point-focus/react",
+    "test": "npm run test --workspace=point-focus-core --workspace=point-focus",
+    "build": "npm run build --workspace=point-focus-core && npm run build --workspace=point-focus",
+    "typecheck": "npm run typecheck --workspace=point-focus-core --workspace=point-focus",
     "dev": "npm run dev --workspace=point-focus-playground",
     "prepare": "husky || true"
   },

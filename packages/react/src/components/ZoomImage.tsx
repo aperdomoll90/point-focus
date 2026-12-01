@@ -107,7 +107,7 @@ const ZoomImage = React.forwardRef<HTMLImageElement, IZoomImageTypes>(
             data-action-type='close'
             className={closeButtonClassName || 'c-point-focus__button'}
             style={{
-              transition: `opacity ${fadeDuration}ms linear, visibility ${fadeDuration}ms linear`,
+              transition: `opacity ${fadeDuration}ms linear, visibility 0ms linear ${isZoomed ? 0 : fadeDuration}ms`,
             }}
             onClick={() => onClose?.('click')}
             onKeyDown={onKeyDown}>

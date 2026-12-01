@@ -101,6 +101,23 @@ describe('ImageMagnifier', () => {
     expect(onClose).toHaveBeenCalledWith({ triggeredBy: 'keyboard' })
   })
 
+  it('zooms with the keyboard without hovering first', () => {
+    render(<ImageMagnifier src='/base.jpg' alt='A boat' />)
+    const container = screen.getByTestId('pf-image-magnifier-container')
+    act(() => container.focus())
+    fireEvent.load(getZoomImage())
+    fireEvent.keyDown(container, { key: 'Enter' })
+    expect(getZoomImage()).toHaveAttribute('data-visible', 'true')
+  })
+
+  it('shows the close button instantly on zoom so it can take focus', () => {
+    render(<ImageMagnifier src='/base.jpg' alt='A boat' fadeDuration={200} />)
+    zoomAt(50, 50)
+    expect(screen.getByTestId('pf-close-button').style.transition).toBe('opacity 200ms linear, visibility 0ms linear 0ms')
+    fireEvent.click(screen.getByTestId('pf-close-button'))
+    expect(screen.getByTestId('pf-close-button').style.transition).toBe('opacity 200ms linear, visibility 0ms linear 200ms')
+  })
+
   it('closes from the close button', () => {
     const onClose = jest.fn()
     render(<ImageMagnifier src='/base.jpg' alt='A boat' onClose={onClose} />)
