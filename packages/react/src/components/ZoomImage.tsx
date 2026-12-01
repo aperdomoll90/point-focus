@@ -1,6 +1,5 @@
 import React from 'react'
 import { IZoomImageTypes } from '../ImageMagnifier.types'
-import styles from '../styles.module.scss'
 import { CloseIcon, FallbackImage } from '../assets/svgCollection'
 
 const ZoomImage = React.forwardRef<HTMLImageElement, IZoomImageTypes>(
@@ -56,7 +55,7 @@ const ZoomImage = React.forwardRef<HTMLImageElement, IZoomImageTypes>(
       onError?.()
     }
 
-    const zoomImgClass = [styles['c-point-focus__zoom-img'], zoomImageClassName].filter(Boolean).join(' ')
+    const zoomImgClass = ['c-point-focus__zoom-img', zoomImageClassName].filter(Boolean).join(' ')
 
     return (
       <>
@@ -86,14 +85,14 @@ const ZoomImage = React.forwardRef<HTMLImageElement, IZoomImageTypes>(
         />
 
         {!disableErrorFallbacks && hasError && isZoomed && (
-          <div className={styles['c-point-focus__placeholder']} data-testid='pf-zoom-error'>
+          <div className='c-point-focus__placeholder' data-testid='pf-zoom-error'>
             {errorPlaceholder ?? <FallbackImage />}
           </div>
         )}
 
         {!disableLoadingFallbacks && isLoading && !hasError && isZoomed && (
-          <div className={styles['c-point-focus__placeholder']} data-testid='pf-zoom-loading'>
-            {loadingPlaceholder ?? <span className={styles['c-point-focus__loader']} />}
+          <div className='c-point-focus__placeholder' data-testid='pf-zoom-loading'>
+            {loadingPlaceholder ?? <span className='c-point-focus__loader' />}
           </div>
         )}
 
@@ -106,7 +105,7 @@ const ZoomImage = React.forwardRef<HTMLImageElement, IZoomImageTypes>(
             aria-label={closeButtonAriaLabel ?? 'Zoom out'}
             data-visible={isZoomed}
             data-action-type='close'
-            className={closeButtonClassName || styles['c-point-focus__button']}
+            className={closeButtonClassName || 'c-point-focus__button'}
             style={{
               transition: `opacity ${fadeDuration}ms linear, visibility ${fadeDuration}ms linear`,
             }}

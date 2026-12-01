@@ -1,0 +1,71 @@
+{
+  "name": "@point-focus/react",
+  "version": "2.0.0-beta.0",
+  "description": "A React component for zooming and focusing on image points via click, drag, or cursor.",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rollup -c rollup.config.cjs",
+    "test": "jest",
+    "typecheck": "tsc --noEmit",
+    "prepack": "cp ../../README.md ../../LICENSE .",
+    "postpack": "rm -f README.md LICENSE"
+  },
+  "keywords": [
+    "react",
+    "image",
+    "magnifier",
+    "zoom",
+    "lens",
+    "component",
+    "tsx",
+    "point-focus",
+    "image-zoom",
+    "zoom-image",
+    "image-magnifier",
+    "image-gallery",
+    "product-image-zoom",
+    "click-to-zoom",
+    "drag-to-zoom",
+    "hover-zoom",
+    "touch-zoom",
+    "typescript",
+    "responsive-image",
+    "ecommerce",
+    "accessibility",
+    "customizable",
+    "touch-friendly"
+  ],
+  "author": "Adrian Perdomo Llerena",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aperdomoll90/point-focus.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/aperdomoll90/point-focus#readme",
+  "bugs": {
+    "url": "https://github.com/aperdomoll90/point-focus/issues"
+  },
+  "peerDependencies": {
+    "react": "^17.0.0 || ^18.0.0 || ^19.0.0",
+    "react-dom": "^17.0.0 || ^18.0.0 || ^19.0.0"
+  },
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  }
+}

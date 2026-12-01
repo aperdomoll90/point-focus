@@ -1,13 +1,13 @@
 import React from 'react'
-import { getBounds, getDefaults, getOffsets, getPageCoords, getRatios, isTouchEvent, ZoomFallbackBoundary } from './utils/globalUtils'
-import { applyMouseMove, initializeFollowZoomPosition, applyDragMove } from './utils/movementUtils'
-import { IImageMagnifierTypes, IImageTypes, IInteractionTYpe, IZoomImageTypes } from './ImageMagnifier.types'
-import styles from './styles.module.scss'
+import { ZoomEngine, clampZoomScale, getPageCoords, isTouchEvent } from '@point-focus/core'
+import { ZoomFallbackBoundary } from './utils/ZoomFallbackBoundary'
+import { IImageMagnifierTypes, IInteractionTYpe, IZoomImageTypes, IZoomSessionProps } from './ImageMagnifier.types'
 
 import BaseImage from './components/BaseImage'
 import ZoomImage from './components/ZoomImage'
-import { startInertia } from './utils/animations'
 import { FallbackImage } from './assets/svgCollection'
+
+const createSession = (): IZoomSessionProps => ({ onLoadCallback: null, wasDragging: false, lastMoveEvent: null, moveFrameId: null })
 
 const ImageMagnifier = ({
   src,
@@ -59,7 +59,16 @@ const ImageMagnifier = ({
   const containerRef = React.useRef<HTMLDivElement | null>(null)
   const closeButtonRef = React.useRef<HTMLButtonElement | null>(null)
   const zoomedImgRef = React.useRef<HTMLImageElement | null>(null)
-  const zoomContextRef = React.useRef<IImageTypes>(getDefaults())
+  const sessionRef = React.useRef<IZoomSessionProps>(createSession())
+  const engineRef = React.useRef<ZoomEngine | null>(null)
+  if (!engineRef.current) {
+    engineRef.current = new ZoomEngine({
+      onPosition: ({ left, top }) => {
+        if (zoomedImgRef.current) zoomedImgRef.current.style.transform = `translate(${left}px, ${top}px)  scale(${safeZoomScaleRef.current})`
+      },
+    })
+  }
+  const engine = engineRef.current
 
   const isControlled = externalZoomState !== undefined
   const [internalZoom, setInternalZoom] = React.useState(false)
@@ -68,10 +77,10 @@ const ImageMagnifier = ({
   const [isActive, setIsActive] = React.useState<boolean | undefined>(zoomPreload)
   const [isDragging, setIsDragging] = React.useState<boolean>(false)
   const [isFading, setIsFading] = React.useState<boolean>(false)
-  const [left, setLeft] = React.useState<number>(0)
-  const [top, setTop] = React.useState<number>(0)
 
-  const safeZoomScale = Math.max(1, Math.min(zoomScale, 5))
+  const safeZoomScale = clampZoomScale(zoomScale)
+  const safeZoomScaleRef = React.useRef(safeZoomScale)
+  safeZoomScaleRef.current = safeZoomScale
 
   const updateZoomState = (val: boolean) => {
     if (isControlled) {
@@ -83,7 +92,7 @@ const ImageMagnifier = ({
 
   const zoomIn = (pageX: number, pageY: number, method: IInteractionTYpe) => {
     updateZoomState(true)
-    initializeFollowZoomPosition(pageX, pageY, containerRef.current, zoomContextRef, setLeft, setTop)
+    engine.startFollow(pageX, pageY, containerRef.current)
     onZoom?.({ at: { x: pageX, y: pageY }, method: method })
 
     setTimeout(() => {
@@ -96,15 +105,9 @@ const ImageMagnifier = ({
       setIsFading(true)
     }
 
-    zoomContextRef.current.onLoadCallback = null
-    zoomContextRef.current.wasDragging = false
-    zoomContextRef.current.dragStartCoords = { x: 0, y: 0 }
-    zoomContextRef.current.velocity = null
-    zoomContextRef.current.prevDragCoords = null
-    zoomContextRef.current.lastDragCoords = null
-
-    setLeft(0)
-    setTop(0)
+    sessionRef.current.onLoadCallback = null
+    sessionRef.current.wasDragging = false
+    engine.reset()
     updateZoomState(false)
   }
 
@@ -112,102 +115,42 @@ const ImageMagnifier = ({
     (e: React.MouseEvent | React.TouchEvent) => {
       if (!isZoomed || disableDrag || (disableMobile && isTouchEvent(e))) return
 
-      if (zoomContextRef.current.rafId != null) {
-        cancelAnimationFrame(zoomContextRef.current.rafId)
-        zoomContextRef.current.rafId = null
-      }
-
       const { x, y } = getPageCoords(e)
+      engine.beginDrag(x, y)
       setIsDragging(true)
-      zoomContextRef.current.dragStartCoords = getOffsets(x, y, left, top)
       onDragStart?.({
         start: { x, y },
         source: isTouchEvent(e) ? 'touch' : 'mouse',
       })
     },
-    [isZoomed, disableDrag, disableMobile, left, top, onDragStart]
+    [isZoomed, disableDrag, disableMobile, engine, onDragStart]
   )
 
   const handleDragMove = React.useCallback(
     (e: MouseEvent | TouchEvent) => {
-      if (!isDragging) return
+      if (!engine.isDragging) return
       const { x, y } = getPageCoords(e)
-      applyDragMove(x, y, zoomContextRef, setLeft, setTop)
+      engine.moveDrag(x, y)
       if ('touches' in e) e.preventDefault?.()
     },
-    [isDragging, setLeft, setTop]
+    [engine]
   )
 
   const handleDragEnd = React.useCallback(() => {
+    const result = engine.endDrag(!disableInertia)
+    if (!result) return
     setIsDragging(false)
-    zoomContextRef.current.dragStartCoords = { x: 0, y: 0 }
-
-    // Animation on end
-    // Calculate velocity
-    const last = zoomContextRef.current.lastDragCoords
-    const prev = zoomContextRef.current.prevDragCoords
-
-    let vx = 0,
-      vy = 0
-    if (last && prev) {
-      const dt = (last.time - prev.time) / 1000
-      if (dt > 0) {
-        vx = (last.x - prev.x) / dt
-        vy = (last.y - prev.y) / dt
-      }
-    }
-    zoomContextRef.current.velocity = { vx, vy }
-
-    // Calculate bounds
-    const { width, height } = zoomContextRef.current.bounds
-    const maxLeft = 0
-    const minLeft = width * -zoomContextRef.current.ratios.x
-    const maxTop = 0
-    const minTop = height * -zoomContextRef.current.ratios.y
-
-    if (!disableInertia) {
-      startInertia({
-        initialLeft: left,
-        initialTop: top,
-        velocity: { vx, vy },
-        setLeft,
-        setTop,
-        bounds: { minLeft, maxLeft, minTop, maxTop },
-        friction: 0.95,
-        minVelocity: 10,
-        onEnd: () => {
-          // Optionally, snap to bounds or do something else
-        },
-        contextRef: zoomContextRef,
-      })
-    }
-    onDragEnd?.({
-      velocity: { vx, vy },
-      final: { x: left, y: top },
-    })
-  }, [disableInertia, left, top, setLeft, setTop, onDragEnd])
+    if (result.moved) sessionRef.current.wasDragging = true
+    onDragEnd?.({ velocity: result.velocity, final: result.final })
+  }, [engine, disableInertia, onDragEnd])
 
   const applyImageLoad = (el: HTMLImageElement) => {
-    const naturalDimensions = {
-      width: el.naturalWidth,
-      height: el.naturalHeight,
-    }
-
-    const bounds = getBounds(containerRef.current)
-
     zoomedImgRef.current = el
+    engine.measure(containerRef.current, { width: el.naturalWidth, height: el.naturalHeight }, safeZoomScale)
 
-    zoomContextRef.current.scaledDimensions = {
-      width: naturalDimensions.width * safeZoomScale,
-      height: naturalDimensions.height * safeZoomScale,
-    }
-
-    zoomContextRef.current.bounds = bounds
-    zoomContextRef.current.ratios = getRatios(bounds, naturalDimensions, safeZoomScale)
-
-    if (zoomContextRef.current.onLoadCallback) {
-      zoomContextRef.current.onLoadCallback()
-      zoomContextRef.current.onLoadCallback = null
+    if (sessionRef.current.onLoadCallback) {
+      sessionRef.current.onLoadCallback()
+      sessionRef.current.onLoadCallback = null
     }
   }
 
@@ -234,8 +177,8 @@ const ImageMagnifier = ({
       const { x, y } = getPageCoords(e)
       onClickImage?.({ x, y, source: isTouchEvent(e) ? 'touch' : 'mouse' })
 
-      if (zoomContextRef.current.wasDragging) {
-        zoomContextRef.current.wasDragging = false
+      if (sessionRef.current.wasDragging) {
+        sessionRef.current.wasDragging = false
         return
       }
 
@@ -250,7 +193,7 @@ const ImageMagnifier = ({
         applyImageLoad(zoomedImgRef.current)
         zoomIn(x, y, method)
       } else {
-        zoomContextRef.current.onLoadCallback = () => zoomIn(x, y, method)
+        sessionRef.current.onLoadCallback = () => zoomIn(x, y, method)
       }
     },
     [disableMobile, isTouchEvent, getPageCoords, onClickImage, isZoomed, clickToZoomOut, handleClose, applyImageLoad, zoomIn]
@@ -284,14 +227,14 @@ const ImageMagnifier = ({
 
   const throttledZoomedMouseMove = React.useCallback(
     (x: number, y: number, bounds: DOMRect) => {
-      zoomContextRef.current.lastMoveEvent = { x, y, bounds }
-      if (zoomContextRef.current.rafId == null) {
-        zoomContextRef.current.rafId = window.requestAnimationFrame(() => {
-          const evt = zoomContextRef.current.lastMoveEvent
+      sessionRef.current.lastMoveEvent = { x, y, bounds }
+      if (sessionRef.current.moveFrameId == null) {
+        sessionRef.current.moveFrameId = window.requestAnimationFrame(() => {
+          const evt = sessionRef.current.lastMoveEvent
           if (evt && onZoomedMouseMove) {
             onZoomedMouseMove(evt)
           }
-          zoomContextRef.current.rafId = null
+          sessionRef.current.moveFrameId = null
         })
       }
     },
@@ -313,13 +256,11 @@ const ImageMagnifier = ({
     (e: React.MouseEvent | React.TouchEvent) => {
       if (moveType === 'follow' && isZoomed) {
         const { x, y } = getPageCoords(e)
-        const bounds = zoomContextRef.current.bounds as DOMRect
-        if (!bounds || typeof bounds.left !== 'number') return
-        throttledZoomedMouseMove(x, y, zoomContextRef.current.bounds as DOMRect)
-        applyMouseMove(x, y, zoomContextRef, setLeft, setTop)
+        throttledZoomedMouseMove(x, y, engine.containerBounds as DOMRect)
+        engine.follow(x, y)
       }
     },
-    [moveType, isZoomed, throttledZoomedMouseMove, setLeft, setTop]
+    [moveType, isZoomed, throttledZoomedMouseMove, engine]
   )
 
   const handleMouseLeave = React.useCallback(
@@ -335,7 +276,7 @@ const ImageMagnifier = ({
       if (noTransition || (e && 'propertyName' in e && e.propertyName === 'opacity' && containerRef?.current?.contains(e.target as Node))) {
         if (!zoomPreload) {
           zoomedImgRef.current = null
-          zoomContextRef.current = getDefaults()
+          sessionRef.current = createSession()
           setIsActive(false)
         }
         setIsFading(false)
@@ -346,14 +287,14 @@ const ImageMagnifier = ({
   )
 
   React.useEffect(() => {
-    zoomContextRef.current = getDefaults()
     return () => {
-      if (zoomContextRef.current.rafId != null) {
-        cancelAnimationFrame(zoomContextRef.current.rafId)
-        zoomContextRef.current.rafId = null
+      engine.destroy()
+      if (sessionRef.current.moveFrameId != null) {
+        cancelAnimationFrame(sessionRef.current.moveFrameId)
+        sessionRef.current.moveFrameId = null
       }
     }
-  }, [])
+  }, [engine])
 
   React.useEffect(() => {
     if (isDragging && !disableDrag) {
@@ -368,13 +309,13 @@ const ImageMagnifier = ({
         window.removeEventListener('touchend', handleDragEnd)
       }
     }
-  }, [isDragging])
+  }, [isDragging, disableDrag, handleDragMove, handleDragEnd])
 
   const zoomImageProps: IZoomImageTypes = {
     src: zoomSrc || src,
     fadeDuration: fadeDuration,
-    top,
-    left,
+    top: engine.position.top,
+    left: engine.position.left,
     isZoomed,
     onLoad: handleLoad,
     onError: onZoomImageError,
@@ -399,7 +340,7 @@ const ImageMagnifier = ({
     disableErrorFallbacks: disableErrorFallbacks,
   }
 
-  const containerClass = [styles['c-point-focus'], containerClassName].filter(Boolean).join(' ')
+  const containerClass = ['c-point-focus', containerClassName].filter(Boolean).join(' ')
 
   return (
     <figure
@@ -440,7 +381,7 @@ const ImageMagnifier = ({
       {isActive && (
         <>
           {overlay && (
-            <div className={styles['c-point-focus__overlay']} data-testid='pf-overlay'>
+            <div className='c-point-focus__overlay' data-testid='pf-overlay'>
               {overlay}
             </div>
           )}
