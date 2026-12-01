@@ -1,85 +1,48 @@
 {
-  "name": "point-focus",
-  "version": "1.0.4",
-  "description": "A React component for zooming and focusing on image points via click, drag, or cursor.",
-  "main": "dist/index.cjs",
-  "module": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "exports": {
-    ".": {
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
-  },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
+  "name": "point-focus-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/react",
+    "playground"
   ],
   "scripts": {
-    "build": "rollup -c rollup.config.cjs",
-    "scss:types": "typed-scss-modules src --includePaths src",
-    "scss:watch": "typed-scss-modules src --includePaths src --watch",
-    "release:patch": "npm version patch && npm publish --access public",
-    "release:minor": "npm version minor && npm publish --access public",
-    "release:major": "npm version major && npm publish --access public"
-  },
-  "keywords": [
-    "react",
-    "image",
-    "magnifier",
-    "zoom",
-    "lens",
-    "component",
-    "tsx",
-    "point-focus",
-    "image-zoom",
-    "zoom-image",
-    "image-magnifier",
-    "image-gallery",
-    "product-image-zoom",
-    "click-to-zoom",
-    "drag-to-zoom",
-    "hover-zoom",
-    "touch-zoom",
-    "typescript",
-    "responsive-image",
-    "ecommerce",
-    "accessibility",
-    "customizable",
-    "touch-friendly"
-  ],
-  "author": "Adrian Perdomo Llerena",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/aperdomoll90/point-focus.git"
-  },
-  "homepage": "https://github.com/aperdomoll90/point-focus#readme",
-  "bugs": {
-    "url": "https://github.com/aperdomoll90/point-focus/issues"
-  },
-  "dependencies": {
-    "react": "^17.0.0 || ^18.0.0 || ^19.0.0",
-    "react-dom": "^17.0.0 || ^18.0.0 || ^19.0.0",
-    "tslib": "^2.8.1"
-  },
-  "peerDependencies": {
-    "react": "^17.0.0 || ^18.0.0 || ^19.0.0",
-    "react-dom": "^17.0.0 || ^18.0.0 || ^19.0.0"
+    "test": "npm run test --workspace=@point-focus/core --workspace=@point-focus/react",
+    "build": "npm run build --workspace=@point-focus/core && npm run build --workspace=@point-focus/react",
+    "typecheck": "npm run typecheck --workspace=@point-focus/core --workspace=@point-focus/react",
+    "dev": "npm run dev --workspace=point-focus-playground",
+    "prepare": "husky || true"
   },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^25.0.0",
-    "@rollup/plugin-node-resolve": "^15.2.3",
-    "@rollup/plugin-typescript": "^12.1.2",
-    "@types/react": "^18.2.0",
-    "@types/react-dom": "^18.2.0",
-    "rollup": "^3.29.5",
-    "rollup-plugin-dts": "^5.3.0",
+    "@rollup/plugin-commonjs": "^25.0.8",
+    "@rollup/plugin-node-resolve": "^15.3.1",
+    "@rollup/plugin-terser": "^1.0.2",
+    "@rollup/plugin-typescript": "^12.3.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/jest": "^29.5.14",
+    "@types/jest-axe": "^3.5.9",
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "husky": "^9.1.7",
+    "identity-obj-proxy": "^3.0.0",
+    "jest": "^29.7.0",
+    "jest-axe": "^11.0.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "rollup": "^3.30.0",
+    "rollup-plugin-dts": "^5.3.1",
     "rollup-plugin-peer-deps-external": "^2.2.4",
     "rollup-plugin-postcss": "^4.0.2",
-    "sass": "^1.88.0",
-    "typed-scss-modules": "^8.1.1",
-    "typescript": "^5.8.3"
+    "sass": "^1.108.2",
+    "ts-jest": "^29.4.15",
+    "tslib": "^2.9.1",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21"
   }
 }

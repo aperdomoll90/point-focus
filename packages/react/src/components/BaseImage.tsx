@@ -1,6 +1,5 @@
 import React from 'react'
 import { IBaseImageTypes } from '../ImageMagnifier.types'
-import styles from '../styles.module.scss'
 import { FallbackImage } from '../assets/svgCollection'
 
 const BaseImage = ({
@@ -51,7 +50,7 @@ const BaseImage = ({
     [isZoomed, fadeDuration, baseImageStyle]
   )
 
-  const imageClass = [styles['c-point-focus__img'], baseImageClassName].filter(Boolean).join(' ')
+  const imageClass = ['c-point-focus__img', baseImageClassName].filter(Boolean).join(' ')
 
   const defaultImg =
     !hasError && src ? (
@@ -88,13 +87,13 @@ const BaseImage = ({
       {wrappedImage}
 
       {!disableLoadingFallbacks && isLoading && !hasError && (
-        <div className={styles['c-point-focus__placeholder']} style={{ zIndex: 0 }} data-testid='pf-base-loading'>
-          {loadingPlaceholder ?? <span className={styles['c-point-focus__loader']} />}
+        <div className='c-point-focus__placeholder' style={{ zIndex: 0 }} data-testid='pf-base-loading'>
+          {loadingPlaceholder ?? <span className='c-point-focus__loader' />}
         </div>
       )}
 
       {!disableErrorFallbacks && hasError && (
-        <div className={styles['c-point-focus__placeholder']} style={{ zIndex: 0 }} data-testid='pf-base-error'>
+        <div className='c-point-focus__placeholder' style={{ zIndex: 0 }} data-testid='pf-base-error'>
           {errorPlaceholder ?? <FallbackImage />}
         </div>
       )}

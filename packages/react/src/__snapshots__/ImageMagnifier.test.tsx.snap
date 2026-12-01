@@ -1,0 +1,67 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ImageMagnifier matches the snapshot 1`] = `
+<div>
+  <figure
+    aria-label="Zoomable image"
+    class="c-point-focus"
+    data-movetype="follow"
+    data-testid="pf-image-magnifier-container"
+    role="group"
+    tabindex="0"
+  >
+    <img
+      alt="A boat"
+      class="c-point-focus__img"
+      crossorigin="anonymous"
+      data-hidden="false"
+      data-testid="pf-base-image"
+      src="/base.jpg"
+      style="--fade-duration: 0ms;"
+    />
+    <div
+      class="c-point-focus__placeholder"
+      data-testid="pf-base-loading"
+      style="z-index: 0;"
+    >
+      <span
+        class="c-point-focus__loader"
+      />
+    </div>
+    <img
+      alt="A boat zoomed"
+      class="c-point-focus__zoom-img"
+      data-testid="pf-zoom-image"
+      data-visible="false"
+      draggable="false"
+      src="/zoom.jpg"
+      style="transform: translate(0px, 0px)  scale(1); transform-origin: top left; transition: opacity 150ms linear, visibility 150ms linear;"
+      tabindex="0"
+    />
+    <button
+      aria-label="Zoom out"
+      class="c-point-focus__button"
+      data-action-type="close"
+      data-testid="pf-close-button"
+      data-visible="false"
+      style="transition: opacity 150ms linear, visibility 150ms linear;"
+      title="Close Zoom"
+      type="button"
+    >
+      <svg
+        class="c-zoom-close-button-icon"
+        fill="none"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          clip-rule="evenodd"
+          d="M5.29289 5.29289C5.68342 4.90237 6.31658 4.90237 6.70711 5.29289L12 10.5858L17.2929 5.29289C17.6834 4.90237 18.3166 4.90237 18.7071 5.29289C19.0976 5.68342 19.0976 6.31658 18.7071 6.70711L13.4142 12L18.7071 17.2929C19.0976 17.6834 19.0976 18.3166 18.7071 18.7071C18.3166 19.0976 17.6834 19.0976 17.2929 18.7071L12 13.4142L6.70711 18.7071C6.31658 19.0976 5.68342 19.0976 5.29289 18.7071C4.90237 18.3166 4.90237 17.6834 5.29289 17.2929L10.5858 12L5.29289 6.70711C4.90237 6.31658 4.90237 5.68342 5.29289 5.29289Z"
+          fill="#000"
+          fill-rule="evenodd"
+        />
+      </svg>
+    </button>
+  </figure>
+</div>
+`;

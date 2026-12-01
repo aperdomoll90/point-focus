@@ -63,21 +63,11 @@ export interface IImageMagnifierTypes {
   disableErrorFallbacks?: boolean
 }
 
-type ICoordinateObject = { x: number; y: number }
-
-export type IImageTypes = {
+export interface IZoomSessionProps {
   onLoadCallback: (() => void) | null
-  bounds: DOMRect | Record<string, number>
-  offsets: ICoordinateObject
-  ratios: ICoordinateObject
-  scaledDimensions: { width: number; height: number }
   wasDragging: boolean
-  velocity: { vx: number; vy: number } | null
-  dragStartCoords: ICoordinateObject
-  prevDragCoords: { x: number; y: number; time: number } | null
-  lastDragCoords: { x: number; y: number; time: number } | null
-  rafId?: number | null
-  lastMoveEvent?: { x: number; y: number; bounds: DOMRect } | null
+  lastMoveEvent: { x: number; y: number; bounds: DOMRect } | null
+  moveFrameId: number | null
 }
 
 export type IZoomImageTypes = {
@@ -124,18 +114,6 @@ export type IBaseImageTypes = {
   errorPlaceholder?: React.ReactNode
   disableErrorFallbacks?: boolean
   onError?: (() => void) | undefined
-}
-
-export type InertiaOptions = {
-  initialLeft: number
-  initialTop: number
-  velocity: { vx: number; vy: number }
-  setLeft: (left: number) => void
-  setTop: (top: number) => void
-  bounds: { minLeft: number; maxLeft: number; minTop: number; maxTop: number }
-  friction?: number
-  minVelocity?: number
-  onEnd?: () => void
 }
 
 export type ZoomFallbackBoundaryProps = {

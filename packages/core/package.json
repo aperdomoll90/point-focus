@@ -1,0 +1,44 @@
+{
+  "name": "@point-focus/core",
+  "version": "0.1.0",
+  "scripts": {
+    "test": "jest",
+    "typecheck": "tsc --noEmit",
+    "build": "rollup -c rollup.config.cjs",
+    "prepack": "cp ../../README.md ../../LICENSE .",
+    "postpack": "rm -f README.md LICENSE"
+  },
+  "description": "Framework-free, accessible image zoom with physics-based drag and inertia. Includes a <point-focus-image> web component.",
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./auto": "./dist/point-focus.min.js",
+    "./point-focus.css": "./dist/point-focus.css"
+  },
+  "sideEffects": [
+    "./dist/point-focus.min.js",
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Adrian Perdomo Llerena",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aperdomoll90/point-focus.git",
+    "directory": "packages/core"
+  }
+}

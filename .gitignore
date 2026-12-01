@@ -28,3 +28,7 @@ Thumbs.db
 
 # SCSS typings (generated)
 src/**/*.scss.d.ts
+
+# Copied from the root at pack time
+packages/*/README.md
+packages/*/LICENSE
