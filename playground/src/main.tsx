@@ -1,7 +1,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import ImageMagnifier from '@point-focus/react'
-import { definePointFocus } from '@point-focus/core'
+import ImageMagnifier from 'point-focus'
+import { definePointFocus } from 'point-focus-core'
 import './playground.css'
 
 definePointFocus()
@@ -171,7 +171,7 @@ function Playground() {
         </article>
 
         <article className='c-playground__panel'>
-          <h2 className='c-playground__panel-title'>Vanilla web component (@point-focus/core)</h2>
+          <h2 className='c-playground__panel-title'>Vanilla web component (point-focus-core)</h2>
           <div className='c-playground__stage'>
             <VanillaZoom key={remountKey} options={options} onEvent={logVanilla} />
           </div>

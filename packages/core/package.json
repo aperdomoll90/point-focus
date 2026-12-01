@@ -1,6 +1,6 @@
 {
-  "name": "@point-focus/core",
-  "version": "0.1.0",
+  "name": "point-focus-core",
+  "version": "0.1.1",
   "scripts": {
     "test": "jest",
     "typecheck": "tsc --noEmit",
@@ -33,9 +33,6 @@
   ],
   "license": "MIT",
   "author": "Adrian Perdomo Llerena",
-  "publishConfig": {
-    "access": "public"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aperdomoll90/point-focus.git",

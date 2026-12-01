@@ -8,9 +8,9 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: [
-      { find: '@point-focus/core/point-focus.css', replacement: fromRoot('core/src/point-focus.css') },
-      { find: '@point-focus/core', replacement: fromRoot('core/src/index.ts') },
-      { find: '@point-focus/react', replacement: fromRoot('react/src/index.tsx') },
+      { find: 'point-focus-core/point-focus.css', replacement: fromRoot('core/src/point-focus.css') },
+      { find: 'point-focus-core', replacement: fromRoot('core/src/index.ts') },
+      { find: /^point-focus$/, replacement: fromRoot('react/src/index.tsx') },
     ],
   },
   server: { port: 5174, open: false },

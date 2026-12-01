@@ -1,5 +1,5 @@
 import React from 'react'
-import { ZoomEngine, clampZoomScale, getPageCoords, isTouchEvent } from '@point-focus/core'
+import { ZoomEngine, clampZoomScale, getPageCoords, isTouchEvent } from 'point-focus-core'
 import { ZoomFallbackBoundary } from './utils/ZoomFallbackBoundary'
 import { IImageMagnifierTypes, IInteractionTYpe, IZoomImageTypes, IZoomSessionProps } from './ImageMagnifier.types'
 
@@ -204,7 +204,14 @@ const ImageMagnifier = ({
       if ((e.key === 'Enter' || e.key === ' ') && !isZoomed) {
         e.preventDefault()
         const { x, y } = getPageCoords(e, containerRef.current)
-        zoomIn(x, y, 'keyboard')
+        const image = zoomedImgRef.current
+        if (image && image.naturalWidth > 0) {
+          applyImageLoad(image)
+          zoomIn(x, y, 'keyboard')
+        } else {
+          setIsActive(true)
+          sessionRef.current.onLoadCallback = () => zoomIn(x, y, 'keyboard')
+        }
       }
 
       if (e.key === 'Escape' && isZoomed) {
@@ -212,8 +219,13 @@ const ImageMagnifier = ({
         handleClose('keyboard')
       }
     },
-    [isZoomed, getPageCoords, zoomIn, handleClose]
+    [isZoomed, getPageCoords, zoomIn, handleClose, applyImageLoad]
   )
+
+  const handleFocus = React.useCallback(() => {
+    setIsActive(true)
+    setIsFading(false)
+  }, [])
 
   const handleZoomLayerKeyDown = React.useCallback(
     (e: React.KeyboardEvent) => {
@@ -359,6 +371,7 @@ const ImageMagnifier = ({
         }
       }}
       onKeyDown={handleKeyDown}
+      onFocus={handleFocus}
       onMouseEnter={handleMouseEnter}
       onMouseMove={isZoomed ? handleMouseMove : undefined}
       onMouseLeave={handleMouseLeave}>

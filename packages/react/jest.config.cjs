@@ -6,7 +6,7 @@ module.exports = {
   },
   moduleNameMapper: {
     '\\.(css|scss)$': 'identity-obj-proxy',
-    '^@point-focus/core$': '<rootDir>/../core/src/index.ts',
+    '^point-focus-core$': '<rootDir>/../core/src/index.ts',
   },
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
 }

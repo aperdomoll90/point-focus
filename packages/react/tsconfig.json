@@ -7,7 +7,7 @@
     "outDir": "dist",
     "types": ["jest", "node", "@testing-library/jest-dom"],
     "paths": {
-      "@point-focus/core": ["../core/src/index.ts"]
+      "point-focus-core": ["../core/src/index.ts"]
     }
   },
   "include": ["src", "jest.setup.ts"]
